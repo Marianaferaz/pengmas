@@ -45,8 +45,8 @@ export default function SuratForm() {
   const { toast } = useToast();
 
   const [loading, setLoading] = useState(false);
-  const [searchNik, setSearchNik] = useState("");
   const [pendudukList, setPendudukList] = useState<any[]>([]);
+  const [selectedPendudukId, setSelectedPendudukId] = useState("");
   const [selectedPenduduk, setSelectedPenduduk] = useState<any>(null);
   const [keperluan, setKeperluan] = useState("");
   const [pejabatTtd, setPejabatTtd] = useState("");
@@ -54,34 +54,27 @@ export default function SuratForm() {
   useEffect(() => {
     if (!user) {
       navigate("/auth");
+    } else {
+      fetchPenduduk();
     }
   }, [user, navigate]);
 
-  useEffect(() => {
-    if (searchNik.length >= 3) {
-      searchPenduduk();
-    } else {
-      setPendudukList([]);
-    }
-  }, [searchNik]);
-
-  const searchPenduduk = async () => {
+  const fetchPenduduk = async () => {
     const { data, error } = await supabase
       .from("penduduk")
       .select("*")
-      .or(`nik.ilike.%${searchNik}%,nama.ilike.%${searchNik}%`)
       .eq("status", "Aktif")
-      .limit(10);
+      .order("nama", { ascending: true });
 
     if (!error && data) {
       setPendudukList(data);
     }
   };
 
-  const handleSelectPenduduk = (penduduk: any) => {
+  const handleSelectPenduduk = (pendudukId: string) => {
+    setSelectedPendudukId(pendudukId);
+    const penduduk = pendudukList.find((p) => p.id === pendudukId);
     setSelectedPenduduk(penduduk);
-    setSearchNik(penduduk.nik);
-    setPendudukList([]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -181,35 +174,24 @@ export default function SuratForm() {
         <CardContent className="pt-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="nik">NIK / Nama Penduduk *</Label>
-              <div className="relative">
-                <Input
-                  id="nik"
-                  type="text"
-                  placeholder="Ketik NIK atau Nama (min. 3 karakter)"
-                  value={searchNik}
-                  onChange={(e) => setSearchNik(e.target.value)}
-                  className="h-11"
-                  required
-                />
-                {pendudukList.length > 0 && (
-                  <div className="absolute z-10 w-full mt-1 bg-background border rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                    {pendudukList.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => handleSelectPenduduk(p)}
-                        className="w-full text-left px-4 py-3 hover:bg-accent transition-colors border-b last:border-b-0"
-                      >
-                        <div className="font-medium">{p.nama}</div>
-                        <div className="text-sm text-muted-foreground">
-                          NIK: {p.nik} • {p.alamat}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <Label htmlFor="penduduk">NIK / Nama Penduduk *</Label>
+              <Select value={selectedPendudukId} onValueChange={handleSelectPenduduk} required>
+                <SelectTrigger className="h-11">
+                  <SelectValue placeholder="Pilih penduduk" />
+                </SelectTrigger>
+                <SelectContent className="max-h-[300px]">
+                  {pendudukList.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      <div className="flex flex-col">
+                        <span className="font-medium">{p.nama}</span>
+                        <span className="text-xs text-muted-foreground">
+                          NIK: {p.nik}
+                        </span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {selectedPenduduk && (
