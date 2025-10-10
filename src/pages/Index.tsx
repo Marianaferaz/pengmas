@@ -138,33 +138,23 @@ const Index = () => {
     setLoading(true);
 
     try {
-      // Get next nomor surat
-      const { data: nomorData, error: nomorError } = await supabase
-        .rpc("get_next_surat_number", { p_jenis_surat: jenisSurat as any });
-
-      if (nomorError) throw nomorError;
-
-      // Insert surat
+      // Submit surat using RPC function (works for public/unauthenticated users)
       const { data: suratData, error: suratError } = await supabase
-        .from("surat")
-        .insert([
-          {
-            jenis_surat: jenisSurat as any,
-            nomor_surat: nomorData,
-            penduduk_id: selectedPenduduk.id,
-            keperluan: keperluan,
-            pejabat_ttd: pejabatTtd,
-          },
-        ])
-        .select()
-        .single();
+        .rpc("submit_public_surat", {
+          p_jenis_surat: jenisSurat as any,
+          p_penduduk_id: selectedPenduduk.id,
+          p_keperluan: keperluan,
+          p_pejabat_ttd: pejabatTtd,
+        });
 
       if (suratError) throw suratError;
+
+      const result = suratData as { id: string; nomor_surat: string };
 
       setSubmitted(true);
       toast({
         title: "Berhasil",
-        description: "Permohonan surat berhasil diajukan",
+        description: `Permohonan surat berhasil diajukan dengan nomor: ${result.nomor_surat}`,
       });
 
       // Reset form

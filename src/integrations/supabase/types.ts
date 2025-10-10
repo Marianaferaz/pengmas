@@ -104,7 +104,7 @@ export type Database = {
       surat: {
         Row: {
           created_at: string
-          created_by: string
+          created_by: string | null
           id: string
           jenis_surat: Database["public"]["Enums"]["jenis_surat"]
           keperluan: string
@@ -115,7 +115,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           id?: string
           jenis_surat: Database["public"]["Enums"]["jenis_surat"]
           keperluan: string
@@ -126,7 +126,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           id?: string
           jenis_surat?: Database["public"]["Enums"]["jenis_surat"]
           keperluan?: string
@@ -196,6 +196,15 @@ export type Database = {
           tanggal_lahir: string
           tempat_lahir: string
         }[]
+      }
+      submit_public_surat: {
+        Args: {
+          p_jenis_surat: Database["public"]["Enums"]["jenis_surat"]
+          p_keperluan: string
+          p_pejabat_ttd: string
+          p_penduduk_id: string
+        }
+        Returns: Json
       }
     }
     Enums: {
