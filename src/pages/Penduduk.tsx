@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { Plus, Search, Pencil, Trash2 } from "lucide-react";
 import { PendudukForm } from "@/components/penduduk/PendudukForm";
 import { PendudukTable } from "@/components/penduduk/PendudukTable";
+import { PendudukDetailDialog } from "@/components/penduduk/PendudukDetailDialog";
 
 export interface PendudukData {
   id?: string;
@@ -35,6 +36,8 @@ export default function Penduduk() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editData, setEditData] = useState<PendudukData | null>(null);
+  const [showDetail, setShowDetail] = useState(false);
+  const [detailData, setDetailData] = useState<PendudukData | null>(null);
   const { toast } = useToast();
   const { isAdmin } = useAuth();
 
@@ -111,6 +114,16 @@ export default function Penduduk() {
     fetchPenduduk();
   };
 
+  const handleViewDetail = (data: PendudukData) => {
+    setDetailData(data);
+    setShowDetail(true);
+  };
+
+  const handleDetailClose = () => {
+    setShowDetail(false);
+    setDetailData(null);
+  };
+
   if (!isAdmin) {
     return (
       <div className="p-8">
@@ -158,17 +171,22 @@ export default function Penduduk() {
             data={filteredList}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            onViewDetail={handleViewDetail}
           />
         )}
       </Card>
 
-      {showForm && (
-        <PendudukForm
-          isOpen={showForm}
-          onClose={handleFormClose}
-          editData={editData}
-        />
-      )}
+      <PendudukForm
+        isOpen={showForm}
+        onClose={handleFormClose}
+        editData={editData}
+      />
+
+      <PendudukDetailDialog
+        isOpen={showDetail}
+        onClose={handleDetailClose}
+        data={detailData}
+      />
     </div>
   );
 }
