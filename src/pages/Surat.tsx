@@ -1,6 +1,8 @@
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { FileText } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { useEffect } from "react";
 
 const suratTypes = [
   { id: "SKTM", name: "Surat Keterangan Tidak Mampu", code: "421" },
@@ -8,10 +10,21 @@ const suratTypes = [
   { id: "Usaha", name: "Surat Keterangan Usaha", code: "581" },
   { id: "SKCK", name: "Surat Pengantar SKCK", code: "145" },
   { id: "N1", name: "Surat Pengantar Nikah N1", code: "145" },
+  { id: "N2", name: "Surat Pengantar Nikah N2", code: "145" },
+  { id: "N3", name: "Surat Pengantar Nikah N3", code: "145" },
+  { id: "N4", name: "Surat Pengantar Nikah N4", code: "145" },
+  { id: "N5", name: "Surat Pengantar Nikah N5", code: "145" },
 ];
 
 export default function Surat() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (!user) {
+      navigate("/auth");
+    }
+  }, [user, navigate]);
 
   return (
     <div className="p-8 space-y-6">

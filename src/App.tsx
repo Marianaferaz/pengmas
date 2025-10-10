@@ -14,6 +14,8 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Penduduk from "./pages/Penduduk";
 import Surat from "./pages/Surat";
+import SuratForm from "./pages/SuratForm";
+import SuratPreview from "./pages/SuratPreview";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -28,6 +30,8 @@ const App = () => (
               <Route path="/" element={<Dashboard />} />
               <Route path="/penduduk" element={<Penduduk />} />
               <Route path="/surat" element={<Surat />} />
+              <Route path="/surat/form/:jenisSurat" element={<SuratForm />} />
+              <Route path="/surat/preview/:id" element={<SuratPreview />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
