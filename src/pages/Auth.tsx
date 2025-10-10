@@ -20,7 +20,7 @@ export default function Auth() {
 
   useEffect(() => {
     if (user) {
-      navigate("/");
+      navigate("/dashboard");
     }
   }, [user, navigate]);
 
@@ -44,7 +44,7 @@ export default function Auth() {
             title: "Login Berhasil",
             description: "Selamat datang kembali!",
           });
-          navigate("/");
+          navigate("/dashboard");
         }
       } else {
         if (!fullName.trim()) {

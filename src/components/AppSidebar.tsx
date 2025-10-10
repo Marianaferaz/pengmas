@@ -15,7 +15,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
 const menuItems = [
-  { title: "Dashboard", url: "/", icon: Home },
+  { title: "Dashboard", url: "/dashboard", icon: Home },
   { title: "Data Penduduk", url: "/penduduk", icon: Users },
   { title: "Pelayanan Surat", url: "/surat", icon: FileText },
 ];
@@ -26,7 +26,7 @@ export function AppSidebar() {
   const currentPath = location.pathname;
 
   const isActive = (path: string) => {
-    if (path === "/") return currentPath === "/";
+    if (path === "/dashboard") return currentPath === "/dashboard";
     return currentPath.startsWith(path);
   };
 
@@ -57,7 +57,7 @@ export function AppSidebar() {
                   <SidebarMenuButton asChild className="mx-3">
                     <NavLink
                       to={item.url}
-                      end={item.url === "/"}
+                      end={item.url === "/dashboard"}
                       className={({ isActive }) => getNavCls(isActive)}
                     >
                       <item.icon className="h-4 w-4" />
