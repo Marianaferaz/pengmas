@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, FileText, UserCheck, TrendingUp } from "lucide-react";
+import { Users, FileText, UserCheck, Inbox } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
 interface Stats {
@@ -144,9 +144,26 @@ export default function Dashboard() {
                 <FileText className="h-6 w-6 text-secondary" />
               </div>
               <div>
-                <p className="font-semibold">Pelayanan Surat</p>
+                <p className="font-semibold">Buat Surat</p>
                 <p className="text-sm text-muted-foreground">
-                  Buat surat keterangan
+                  Buat surat keterangan baru
+                </p>
+              </div>
+            </div>
+          </Button>
+          <Button
+            onClick={() => navigate("/surat-masuk")}
+            variant="outline"
+            className="h-24 text-left justify-start"
+          >
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0">
+                <Inbox className="h-6 w-6 text-accent-foreground" />
+              </div>
+              <div>
+                <p className="font-semibold">Surat Masuk</p>
+                <p className="text-sm text-muted-foreground">
+                  Lihat dan kelola surat masuk
                 </p>
               </div>
             </div>

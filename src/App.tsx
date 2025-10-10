@@ -14,6 +14,7 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Penduduk from "./pages/Penduduk";
 import Surat from "./pages/Surat";
+import SuratMasuk from "./pages/SuratMasuk";
 import SuratForm from "./pages/SuratForm";
 import SuratPreview from "./pages/SuratPreview";
 
@@ -31,6 +32,7 @@ const App = () => (
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/penduduk" element={<Penduduk />} />
               <Route path="/surat" element={<Surat />} />
+              <Route path="/surat-masuk" element={<SuratMasuk />} />
               <Route path="/surat/form/:jenisSurat" element={<SuratForm />} />
               <Route path="/surat/preview/:id" element={<SuratPreview />} />
             </Route>

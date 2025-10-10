@@ -1,4 +1,4 @@
-import { Home, Users, FileText, LogOut, Building2 } from "lucide-react";
+import { Home, Users, FileText, LogOut, Building2, Inbox } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -14,10 +14,18 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
-const menuItems = [
+interface MenuItem {
+  title: string;
+  url: string;
+  icon: any;
+  adminOnly?: boolean;
+}
+
+const menuItems: MenuItem[] = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
-  { title: "Data Penduduk", url: "/penduduk", icon: Users },
-  { title: "Pelayanan Surat", url: "/surat", icon: FileText },
+  { title: "Data Penduduk", url: "/penduduk", icon: Users, adminOnly: true },
+  { title: "Buat Surat", url: "/surat", icon: FileText },
+  { title: "Surat Masuk", url: "/surat-masuk", icon: Inbox },
 ];
 
 export function AppSidebar() {
@@ -52,20 +60,25 @@ export function AppSidebar() {
           <SidebarGroupLabel className="text-sidebar-foreground/70 px-6">Menu Utama</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild className="mx-3">
-                    <NavLink
-                      to={item.url}
-                      end={item.url === "/dashboard"}
-                      className={({ isActive }) => getNavCls(isActive)}
-                    >
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {menuItems.map((item) => {
+                // Skip admin-only items if user is not admin
+                if (item.adminOnly && !isAdmin) return null;
+                
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild className="mx-3">
+                      <NavLink
+                        to={item.url}
+                        end={item.url === "/dashboard"}
+                        className={({ isActive }) => getNavCls(isActive)}
+                      >
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
