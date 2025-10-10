@@ -30,15 +30,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(session?.user ?? null);
 
         if (session?.user) {
-          // Fetch profile to check admin status
+          // Check admin status via user_roles table
           setTimeout(async () => {
-            const { data: profile } = await supabase
-              .from('profiles')
+            const { data: roles } = await supabase
+              .from('user_roles')
               .select('role')
-              .eq('id', session.user.id)
-              .single();
+              .eq('user_id', session.user.id)
+              .eq('role', 'admin');
             
-            setIsAdmin(profile?.role === 'admin');
+            setIsAdmin(roles && roles.length > 0);
           }, 0);
         } else {
           setIsAdmin(false);
@@ -55,12 +55,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       if (session?.user) {
         supabase
-          .from('profiles')
+          .from('user_roles')
           .select('role')
-          .eq('id', session.user.id)
-          .single()
-          .then(({ data: profile }) => {
-            setIsAdmin(profile?.role === 'admin');
+          .eq('user_id', session.user.id)
+          .eq('role', 'admin')
+          .then(({ data: roles }) => {
+            setIsAdmin(roles && roles.length > 0);
             setLoading(false);
           });
       } else {
@@ -93,21 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
     });
 
-    if (!error && data.user) {
-      // Check if this is the first user
-      const { count } = await supabase
-        .from('profiles')
-        .select('*', { count: 'exact', head: true });
-      
-      const isFirstUser = count === 0;
-      
-      // Create profile - first user gets admin role, others get user role
-      await supabase.from('profiles').insert({
-        id: data.user.id,
-        full_name: fullName,
-        role: isFirstUser ? 'admin' : 'user',
-      });
-    }
+    // Profile and role assignment now handled by database trigger
 
     return { error };
   };

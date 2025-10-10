@@ -104,7 +104,7 @@ export type Database = {
       surat: {
         Row: {
           created_at: string
-          created_by: string | null
+          created_by: string
           id: string
           jenis_surat: Database["public"]["Enums"]["jenis_surat"]
           keperluan: string
@@ -115,7 +115,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          created_by?: string | null
+          created_by?: string
           id?: string
           jenis_surat: Database["public"]["Enums"]["jenis_surat"]
           keperluan: string
@@ -126,7 +126,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          created_by?: string | null
+          created_by?: string
           id?: string
           jenis_surat?: Database["public"]["Enums"]["jenis_surat"]
           keperluan?: string
@@ -145,6 +145,27 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -153,6 +174,28 @@ export type Database = {
       get_next_surat_number: {
         Args: { p_jenis_surat: Database["public"]["Enums"]["jenis_surat"] }
         Returns: string
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      search_penduduk_by_nik: {
+        Args: { p_nik: string }
+        Returns: {
+          alamat: string
+          dusun: string
+          id: string
+          jenis_kelamin: Database["public"]["Enums"]["jenis_kelamin"]
+          nama: string
+          nik: string
+          rt: string
+          rw: string
+          tanggal_lahir: string
+          tempat_lahir: string
+        }[]
       }
     }
     Enums: {

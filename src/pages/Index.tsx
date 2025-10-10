@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Building2, FileText, CheckCircle2 } from "lucide-react";
+import { z } from "zod";
 
 const JENIS_SURAT = [
   { id: "SKTM", nama: "Surat Keterangan Tidak Mampu" },
@@ -35,7 +36,18 @@ const PEJABAT = [
   "Kepala Dusun I",
   "Kepala Dusun II",
   "Kepala Dusun III",
-];
+] as const;
+
+// Validation schema for the form
+const suratSchema = z.object({
+  jenisSurat: z.enum(JENIS_SURAT.map(s => s.id) as [string, ...string[]]),
+  nik: z.string().min(16, "NIK harus 16 digit").max(16, "NIK harus 16 digit").regex(/^\d+$/, "NIK harus berupa angka"),
+  keperluan: z.string()
+    .trim()
+    .min(10, "Keperluan minimal 10 karakter")
+    .max(500, "Keperluan maksimal 500 karakter"),
+  pejabatTtd: z.enum(PEJABAT),
+});
 
 const Index = () => {
   const navigate = useNavigate();
@@ -43,69 +55,81 @@ const Index = () => {
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [pendudukList, setPendudukList] = useState<any[]>([]);
-  const [selectedPendudukId, setSelectedPendudukId] = useState("");
   const [selectedPenduduk, setSelectedPenduduk] = useState<any>(null);
   const [jenisSurat, setJenisSurat] = useState("");
+  const [nik, setNik] = useState("");
   const [keperluan, setKeperluan] = useState("");
   const [pejabatTtd, setPejabatTtd] = useState("");
+  const [searchingNik, setSearchingNik] = useState(false);
 
-  useEffect(() => {
-    fetchPenduduk();
-  }, []);
-
-  const fetchPenduduk = async () => {
-    const { data, error } = await supabase
-      .from("penduduk")
-      .select("*")
-      .eq("status", "Aktif")
-      .order("nama", { ascending: true });
-
-    if (!error && data) {
-      setPendudukList(data);
+  const handleSearchNik = async () => {
+    if (!nik || nik.length !== 16) {
+      toast({
+        title: "Error",
+        description: "NIK harus 16 digit",
+        variant: "destructive",
+      });
+      return;
     }
-  };
 
-  const handleSelectPenduduk = (pendudukId: string) => {
-    setSelectedPendudukId(pendudukId);
-    const penduduk = pendudukList.find((p) => p.id === pendudukId);
-    setSelectedPenduduk(penduduk);
+    setSearchingNik(true);
+    try {
+      const { data, error } = await supabase
+        .rpc("search_penduduk_by_nik", { p_nik: nik });
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        setSelectedPenduduk(data[0]);
+        toast({
+          title: "Berhasil",
+          description: "Data penduduk ditemukan",
+        });
+      } else {
+        setSelectedPenduduk(null);
+        toast({
+          title: "Tidak Ditemukan",
+          description: "NIK tidak ditemukan dalam database",
+          variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setSearchingNik(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Validate form data with zod
+    try {
+      suratSchema.parse({
+        jenisSurat,
+        nik,
+        keperluan,
+        pejabatTtd,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast({
+          title: "Validasi Gagal",
+          description: error.errors[0].message,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
     if (!selectedPenduduk) {
       toast({
         title: "Error",
-        description: "Silakan pilih data penduduk terlebih dahulu",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!jenisSurat) {
-      toast({
-        title: "Error",
-        description: "Silakan pilih jenis surat",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!keperluan.trim()) {
-      toast({
-        title: "Error",
-        description: "Keperluan harus diisi",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!pejabatTtd) {
-      toast({
-        title: "Error",
-        description: "Silakan pilih pejabat penandatangan",
+        description: "Silakan cari dan pilih data penduduk terlebih dahulu",
         variant: "destructive",
       });
       return;
@@ -145,9 +169,9 @@ const Index = () => {
 
       // Reset form
       setTimeout(() => {
-        setSelectedPendudukId("");
         setSelectedPenduduk(null);
         setJenisSurat("");
+        setNik("");
         setKeperluan("");
         setPejabatTtd("");
         setSubmitted(false);
@@ -241,27 +265,33 @@ const Index = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="penduduk">NIK / Nama Penduduk *</Label>
-                <Select
-                  value={selectedPendudukId}
-                  onValueChange={handleSelectPenduduk}
-                  required
-                >
-                  <SelectTrigger className="h-11 bg-background border-input">
-                    <SelectValue placeholder="Pilih penduduk" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[300px] bg-popover border border-border shadow-md z-[100]">
-                    {pendudukList.map((p) => (
-                      <SelectItem 
-                        key={p.id} 
-                        value={p.id}
-                        className="cursor-pointer"
-                      >
-                        {p.nama} - NIK: {p.nik}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="nik">NIK (16 digit) *</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="nik"
+                    type="text"
+                    placeholder="Masukkan NIK 16 digit"
+                    value={nik}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '').slice(0, 16);
+                      setNik(value);
+                    }}
+                    className="h-11"
+                    maxLength={16}
+                    required
+                  />
+                  <Button
+                    type="button"
+                    onClick={handleSearchNik}
+                    disabled={searchingNik || nik.length !== 16}
+                    className="whitespace-nowrap"
+                  >
+                    {searchingNik ? "Mencari..." : "Cari"}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Masukkan NIK 16 digit untuk mencari data penduduk
+                </p>
               </div>
 
               {selectedPenduduk && (
@@ -324,12 +354,16 @@ const Index = () => {
                 <Label htmlFor="keperluan">Keperluan *</Label>
                 <Textarea
                   id="keperluan"
-                  placeholder="Tuliskan keperluan pembuatan surat..."
+                  placeholder="Tuliskan keperluan pembuatan surat (10-500 karakter)..."
                   value={keperluan}
-                  onChange={(e) => setKeperluan(e.target.value)}
+                  onChange={(e) => setKeperluan(e.target.value.slice(0, 500))}
                   className="min-h-[100px]"
+                  maxLength={500}
                   required
                 />
+                <p className="text-xs text-muted-foreground">
+                  {keperluan.length}/500 karakter
+                </p>
               </div>
 
               <div className="space-y-2">
