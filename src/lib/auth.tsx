@@ -94,11 +94,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     if (!error && data.user) {
-      // Create profile
+      // Check if this is the first user
+      const { count } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      
+      const isFirstUser = count === 0;
+      
+      // Create profile - first user gets admin role, others get user role
       await supabase.from('profiles').insert({
         id: data.user.id,
         full_name: fullName,
-        role: 'admin', // First user is admin
+        role: isFirstUser ? 'admin' : 'user',
       });
     }
 
