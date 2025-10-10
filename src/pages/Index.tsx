@@ -247,12 +247,16 @@ const Index = () => {
                   onValueChange={handleSelectPenduduk}
                   required
                 >
-                  <SelectTrigger className="h-11 bg-background">
+                  <SelectTrigger className="h-11 bg-background border-input">
                     <SelectValue placeholder="Pilih penduduk" />
                   </SelectTrigger>
-                  <SelectContent className="max-h-[300px] bg-background z-50">
+                  <SelectContent className="max-h-[300px] bg-popover border border-border shadow-md z-[100]">
                     {pendudukList.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
+                      <SelectItem 
+                        key={p.id} 
+                        value={p.id}
+                        className="cursor-pointer"
+                      >
                         {p.nama} - NIK: {p.nik}
                       </SelectItem>
                     ))}
